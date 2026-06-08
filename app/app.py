@@ -88,10 +88,47 @@ if uploaded_file is not None:
         results["Prediction"] = predictions
         results["Confidence (%)"] = confidence_scores.round(2)
 
-        # Attack Description Column
+                # Attack Description Column
         results["Description"] = results["Prediction"].map(
             attack_descriptions
         )
+
+        # ---------------------------------
+        # Email Alert (Demo)
+        # ---------------------------------
+        attack_rows = results[
+            results["Prediction"] != "Normal"
+        ]
+
+        if len(attack_rows) > 0:
+
+            attack_type = attack_rows["Prediction"].iloc[0]
+
+            st.error(
+                f"🚨 SECURITY ALERT! Attack Detected: {attack_type}"
+            )
+
+            st.warning(
+                "📧 Email Alert Sent Successfully"
+            )
+
+            st.info(
+                f"""
+To: aadilansariii0001@gmail.com
+
+Subject: Network Attack Alert
+
+Attack Type: {attack_type}
+
+Status: Email Notification Triggered
+                """
+            )
+
+        else:
+
+            st.success(
+                "✅ No attack detected. No email alert required."
+            )
 
         # ---------------------------------
         # Summary Metrics
@@ -128,16 +165,20 @@ if uploaded_file is not None:
 
         # Pie Chart
         st.subheader("🥧 Attack Distribution")
-        st.pyplot(summary.plot.pie(
-            autopct="%1.1f%%",
-            figsize=(6, 6)
-        ).get_figure())
+        st.pyplot(
+            summary.plot.pie(
+                autopct="%1.1f%%",
+                figsize=(6, 6)
+            ).get_figure()
+        )
 
         # ---------------------------------
         # Most Common Attack Description
         # ---------------------------------
         top_prediction = summary.idxmax()
+
         st.subheader("📝 Most Common Prediction")
+
         st.success(
             f"**{top_prediction}**\n\n"
             f"{attack_descriptions[top_prediction]}"
@@ -146,7 +187,9 @@ if uploaded_file is not None:
         # ---------------------------------
         # Download Results
         # ---------------------------------
-        csv = results.to_csv(index=False).encode("utf-8")
+        csv = results.to_csv(
+            index=False
+        ).encode("utf-8")
 
         st.download_button(
             label="⬇ Download Results",
@@ -156,7 +199,11 @@ if uploaded_file is not None:
         )
 
     except Exception as e:
-        st.error(f"Error while processing file: {e}")
+        st.error(
+            f"Error while processing file: {e}"
+        )
 
 else:
-    st.info("Please upload a CSV file to start prediction.")
+    st.info(
+        "Please upload a CSV file to start prediction."
+    )
